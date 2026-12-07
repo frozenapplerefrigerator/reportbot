@@ -28,15 +28,14 @@ jobs:
           # Find sdkmanager wherever it extracted
           SDKMANAGER=$(find $ANDROID_HOME -name sdkmanager | head -n 1)
           
-          # Install the exact tools
-          yes | $SDKMANAGER --licenses
-          $SDKMANAGER "platform-tools" "platforms;android-33" "build-tools;33.0.3"
+          # Accept licenses and install tools using the explicit sdk_root
+          yes | $SDKMANAGER --sdk_root=$ANDROID_HOME --licenses
+          $SDKMANAGER --sdk_root=$ANDROID_HOME "platform-tools" "platforms;android-33" "build-tools;33.0.3"
           
-          # THE FIX: Create a symlink so buildozer finds it in tools/bin
+          # Create a symlink so buildozer finds it in tools/bin
           mkdir -p $ANDROID_HOME/tools
           ln -sf $ANDROID_HOME/cmdline-tools/latest/bin $ANDROID_HOME/tools/bin || true
           
-          # Just in case it extracted to cmdline-tools/cmdline-tools/bin
           if [ -d "$ANDROID_HOME/cmdline-tools/cmdline-tools/bin" ]; then
               ln -sf $ANDROID_HOME/cmdline-tools/cmdline-tools/bin $ANDROID_HOME/tools/bin || true
           fi
