@@ -18,30 +18,32 @@ jobs:
         run: |
           pip install --upgrade pip
           pip install buildozer cython==0.29.36
-      - name: Patch buildozer to force build-tools 33.0.3
-        run: |
-          # Find the android.py file and force the build-tools version
-          find /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/buildozer/targets/ -name "android.py" -exec sed -i 's/38.0.0rc1/33.0.3/g' {} +
-      - name: Install Android SDK manually
+      - name: Install Android SDK and Build Tools
         run: |
           export ANDROID_HOME=$HOME/.buildozer/android/platform/android-sdk
           mkdir -p $ANDROID_HOME
-          # Download command line tools
           wget -q https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip -O cmdtools.zip
           unzip -q cmdtools.zip -d $ANDROID_HOME
-          # The zip extracts to cmdline-tools/cmdline-tools/bin, move it to cmdline-tools/latest/bin
-          mkdir -p $ANDROID_HOME/cmdline-tools/latest
-          mv $ANDROID_HOME/cmdline-tools/bin $ANDROID_HOME/cmdline-tools/latest/ || true
-          mv $ANDROID_HOME/cmdline-tools/lib $ANDROID_HOME/cmdline-tools/latest/ || true
-          # Accept licenses and install exact build tools
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-33" "build-tools;33.0.3"
+          
+          # Find sdkmanager wherever it extracted
+          SDKMANAGER=$(find $ANDROID_HOME -name sdkmanager | head -n 1)
+          
+          # Install the exact tools
+          yes | $SDKMANAGER --licenses
+          $SDKMANAGER "platform-tools" "platforms;android-33" "build-tools;33.0.3"
+          
+          # THE FIX: Create a symlink so buildozer finds it in tools/bin
+          mkdir -p $ANDROID_HOME/tools
+          ln -sf $ANDROID_HOME/cmdline-tools/latest/bin $ANDROID_HOME/tools/bin || true
+          
+          # Just in case it extracted to cmdline-tools/cmdline-tools/bin
+          if [ -d "$ANDROID_HOME/cmdline-tools/cmdline-tools/bin" ]; then
+              ln -sf $ANDROID_HOME/cmdline-tools/cmdline-tools/bin $ANDROID_HOME/tools/bin || true
+          fi
       - name: Build APK
         run: |
           export ANDROID_HOME=$HOME/.buildozer/android/platform/android-sdk
-          export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin
-          # Force the buildozer command to run
-          yes | buildozer -v android debug
+          yes | buildozer -v android debug --force
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
