@@ -5,7 +5,7 @@ package.domain = org.daniel
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas
 version = 1.0
-requirements = python3,kivy,requests,urllib3,chardet,idna,certifi,charset-normalizer
+requirements = python3,kivy==2.3.0,requests==2.31.0,urllib3==2.1.0,idna==3.6,certifi==2024.2.2,charset-normalizer==3.3.2
 orientation = portrait
 fullscreen = 0
 android.permissions = INTERNET
