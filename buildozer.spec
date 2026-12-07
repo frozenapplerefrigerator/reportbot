@@ -16,6 +16,8 @@ android.archs = arm64-v8a, armeabi-v7a
 android.release_artifact = apk
 android.debug_artifact = apk
 android.allow_backup = True
+android.build_tools = 34.0.0
+android.accept_sdk_license = True
 
 [buildozer]
 log_level = 2
