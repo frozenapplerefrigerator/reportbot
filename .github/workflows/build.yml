@@ -32,12 +32,13 @@ jobs:
           yes | $SDKMANAGER --sdk_root=$ANDROID_HOME --licenses
           $SDKMANAGER --sdk_root=$ANDROID_HOME "platform-tools" "platforms;android-33" "build-tools;33.0.3"
           
-          # Create a symlink so buildozer finds it in tools/bin
+          # THE FIX: Copy the whole folder to tools so buildozer finds it natively
           mkdir -p $ANDROID_HOME/tools
-          ln -sf $ANDROID_HOME/cmdline-tools/latest/bin $ANDROID_HOME/tools/bin || true
+          cp -r $ANDROID_HOME/cmdline-tools/* $ANDROID_HOME/tools/
           
-          if [ -d "$ANDROID_HOME/cmdline-tools/cmdline-tools/bin" ]; then
-              ln -sf $ANDROID_HOME/cmdline-tools/cmdline-tools/bin $ANDROID_HOME/tools/bin || true
+          # If it was nested, copy from the nested folder
+          if [ -d "$ANDROID_HOME/cmdline-tools/cmdline-tools" ]; then
+              cp -r $ANDROID_HOME/cmdline-tools/cmdline-tools/* $ANDROID_HOME/tools/
           fi
       - name: Build APK
         run: |
